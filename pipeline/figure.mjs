@@ -1,0 +1,10 @@
+// The moving body for the tests, without a browser.
+import fs from 'fs'; import { Body, Surface } from '../src/body.js'; import { DistanceField } from '../src/cloth.js';
+const M = '../public/models/', json = f => JSON.parse(fs.readFileSync(M + f)), bin = f => { const b = fs.readFileSync(M + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, grid = n => new DistanceField(json(n + '.json'), bin(n + '.bin'));
+export function skin() {
+  const b = fs.readFileSync(M + 'avatar.glb'), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), at = 28 + n, read = (i, T, k) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], o = b.byteOffset + at + (v.byteOffset ?? 0); return new T(b.buffer.slice(o, o + a.count * k * T.BYTES_PER_ELEMENT)); };
+  const all = { position: [], joint: [], weight: [] }; for (const m of j.meshes) { const a = m.primitives[0].attributes; all.position.push(read(a.POSITION, Float32Array, 3)); all.joint.push(read(a.JOINTS_0, Uint8Array, 4)); all.weight.push(Float32Array.from(read(a.WEIGHTS_0, Uint16Array, 4), v => v / 65535)); }
+  const join = (l, T) => { const o = new T(l.reduce((s, a) => s + a.length, 0)); let i = 0; for (const a of l) { o.set(a, i); i += a.length; } return o; }; return { position: join(all.position, Float32Array), joint: join(all.joint, Uint8Array), weight: join(all.weight, Float32Array) };
+}
+export function figure() { const rig = json('poses.json'), s = new Surface(grid('collider'), json('parts.json'), bin('parts.bin')), b = new Body(rig, s, skin()); for (const id in rig.poses) if (id !== 'pe') b.grids[id] = grid('pose-' + id); return b; }
+export function posed(b, every = 1) { const { position: P, joint: J, weight: W } = b.skin, out = []; for (let v = 0; v < P.length / 3; v += every) { const p = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = W[v * 4 + k], m = b.m[J[v * 4 + k]]; for (let r = 0; r < 3; r++) p[r] += w * (m[r * 4] * P[v * 3] + m[r * 4 + 1] * P[v * 3 + 1] + m[r * 4 + 2] * P[v * 3 + 2] + m[r * 4 + 3]); } out.push(p); } return out; }

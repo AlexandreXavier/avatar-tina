@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d3d5d6">
+  <title>Tina — ateliê 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2323294a'/%3E%3Cpath d='M0 11h32M0 21h32M11 0v32M21 0v32' stroke='%23c8313c' stroke-width='3'/%3E%3C/svg%3E">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="view" aria-label="Modelo 3D da Tina. Arrasta para rodar, usa a roda para aproximar, toca nos fechos para os abrir, puxa o tecido para o mover."></canvas>
+    <svg class="cut" aria-hidden="true"><polyline id="cut-line"/></svg><span class="tip" id="tip" hidden></span>
+    <div class="tools" id="tools" hidden>
+      <div class="tool-bar" role="toolbar" aria-label="Ferramentas"><div id="tool-list"></div><i></i>
+        <button id="undo" aria-label="Desfazer" title="Tecla Z" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4.5 11H15a5 5 0 0 1 0 10h-3"/></svg><span>Desfazer</span></button>
+        <button id="reset" aria-label="Repor" title="Tecla R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 4"/></svg><span>Repor</span></button></div>
+      <p id="tool-hint" role="status"></p>
+    </div>
+    <div class="compare" id="compare" hidden>
+      <img id="ref" src="/refs/retrato.webp" loading="lazy" alt="Fotografia de referência" draggable="false">
+      <span class="tag tag-photo">Fotografia</span><span class="tag tag-model">Modelo 3D</span>
+      <div class="divider" id="divider"></div>
+      <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Deslizar entre a fotografia e o modelo 3D">
+    </div>
+    <div class="loading" id="loading" role="status"><p id="loading-text">A carregar o modelo</p><div class="bar"><i id="progress"></i></div></div>
+    <nav class="views" id="views" aria-label="Vistas"></nav>
+  </main>
+  <aside class="panel" aria-label="Controlos">
+    <header><h1>Tina</h1><p>Ateliê de tecidos em 3D</p></header>
+    <section class="compare-box">
+      <button class="primary" id="compare-toggle" aria-pressed="false">Comparar com a fotografia</button>
+      <div class="segmented" id="refs" role="radiogroup" aria-label="Imagem de referência" hidden></div>
+      <p class="hint" id="ref-note" hidden></p>
+    </section>
+    <div id="atelier">
+      <section><div class="head"><h2>Peça</h2><button id="surprise">Surpreende-me</button></div><div class="pieces" id="pieces" role="radiogroup" aria-label="Peça"></div></section>
+      <section><h2>Pose</h2><div class="segmented" id="poses" role="radiogroup" aria-label="Pose"></div></section>
+      <section id="fabric-box"><h2>Tecido</h2>
+        <div class="segmented" id="fabrics" role="radiogroup" aria-label="Tecido"></div>
+        <div class="segmented" id="patterns" role="radiogroup" aria-label="Padrão"></div>
+        <div class="swatches" id="colors" role="radiogroup" aria-label="Cor"></div>
+      </section>
+      <section id="motion-box"><h2>Movimento</h2>
+        <label class="slider"><span>Vento</span><input id="wind" type="range" min="0" max="10" step="0.5" value="0"><output id="wind-out">Parado</output></label>
+        <label class="slider"><span>Direção</span><input id="wind-dir" type="range" min="-180" max="180" step="15" value="0"><output id="dir-out">De frente</output></label>
+        <div class="row"><button id="release">Desapertar tudo</button><button id="slow" aria-pressed="false">Câmara lenta</button><button id="turn" aria-pressed="false">Rodar</button></div>
+      </section>
+      <section><h2>Luz</h2><div class="segmented" id="lights" role="radiogroup" aria-label="Luz"></div></section>
+    </div>
+    <footer class="row"><button id="shot">Guardar imagem</button><button id="film" aria-pressed="false">Gravar vídeo</button></footer>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+work/
+.DS_Store
+# fotografias pessoais e modelo: não partilhar no repositório
+refs/
+public/refs/
+public/models/
+# pastas de ferramentas locais
+.claude/
+.impeccable/
+graft/
+.vercel
+.env*

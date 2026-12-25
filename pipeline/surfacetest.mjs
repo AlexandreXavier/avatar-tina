@@ -1,0 +1,4 @@
+// node surfacetest.mjs: how far is the drawn skin from the surface the cloth feels, standing still and on the move?
+import { figure, posed } from './figure.mjs'; const b = figure(), g = [0, 0, 0], q = (l, k) => (l.sort((x, y) => x - y)[Math.floor((l.length - 1) * k)] * 1000).toFixed(1);
+const see = l => { const pts = posed(b, 5).filter(p => p[1] > 0.12 && p[1] < 1.38 + b.now.root.y), out = pts.map(p => b.surface.sample(...p, g)), k = out.indexOf(Math.max(...out)); return `${l}: pele fora 95% ${q([...out], .95)} 99% ${q([...out], .99)} máx ${q([...out], 1)} mm em ${pts[k].map(v => v.toFixed(2))}`; };
+for (const id in b.poses) { if (id === 'pe') { console.log(see('pe')); continue; } b.snap('pe'); b.go(id); const o = []; for (let i = 0; i < 200 && b.moving; i++) { b.step(1 / 60, 7); b.surface.at(7); if (i === 40 || i === 60) o.push(see(`  ${id} ${i}`)); } b.step(1 / 60, 7); console.log(see(id) + '\n' + o.join('\n')); }
