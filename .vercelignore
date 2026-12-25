@@ -1,12 +1,12 @@
 # o que não é preciso para construir a app (este ficheiro substitui o .gitignore no Vercel)
-node_modules
-dist
-work
-refs
-pipeline
-scripts
-graft
-.impeccable
-.claude
-.git
+/node_modules
+/dist
+/work
+/refs
+/pipeline
+/scripts
+/graft
+/.impeccable
+/.claude
+/.git
 .env*
